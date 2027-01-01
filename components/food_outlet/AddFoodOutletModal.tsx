@@ -254,11 +254,11 @@ export default function AddFoodOutletModal({
             </Select>
           </FormControl>
 
-          <Box>
+          <Box sx={{ mx: -3 }}>
             <Typography
               variant="subtitle2"
               gutterBottom
-              sx={{ color: "text.secondary" }}
+              sx={{ color: "text.secondary", px: 3 }}
             >
               Location *
             </Typography>
@@ -266,6 +266,7 @@ export default function AddFoodOutletModal({
               value={location}
               onChange={setLocation}
               height={200}
+              contentPx={3}
             />
           </Box>
 
