@@ -1,3 +1,10 @@
+## [1.5.2](https://github.com/hmcldryl/KaEatSaan/compare/v1.5.1...v1.5.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **map:** get fresh location and pan picker map to pin ([d05cd05](https://github.com/hmcldryl/KaEatSaan/commit/d05cd05b231d65639ff91906c195df26bd43a6b9))
+
 ## [1.5.1](https://github.com/hmcldryl/KaEatSaan/compare/v1.5.0...v1.5.1) (2026-11-17)
 
 
