@@ -1,3 +1,15 @@
+# [1.7.0](https://github.com/hmcldryl/KaEatSaan/compare/v1.6.0...v1.7.0) (2027-01-01)
+
+
+### Bug Fixes
+
+* **home:** stop the logo overlapping the selected name ([5bc99a9](https://github.com/hmcldryl/KaEatSaan/commit/5bc99a91fd349073049e58025e234fa3de377951))
+
+
+### Features
+
+* faster leveling with bigger XP rewards ([aa2047d](https://github.com/hmcldryl/KaEatSaan/commit/aa2047d72c747c7466b14e51f853c2d058ab3b0d))
+
 # [1.6.0](https://github.com/hmcldryl/KaEatSaan/compare/v1.5.3...v1.6.0) (2027-01-01)
 
 
