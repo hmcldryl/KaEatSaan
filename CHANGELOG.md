@@ -1,3 +1,10 @@
+## [1.5.3](https://github.com/hmcldryl/KaEatSaan/compare/v1.5.2...v1.5.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **map:** collapse attribution by default and widen add-modal map ([a4369b5](https://github.com/hmcldryl/KaEatSaan/commit/a4369b53588ca40539eba49cce8bebc3fd04b874))
+
 ## [1.5.2](https://github.com/hmcldryl/KaEatSaan/compare/v1.5.1...v1.5.2) (2027-01-01)
 
 
