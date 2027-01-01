@@ -9,7 +9,7 @@ interface LocationStore {
   watchId: number | null;
 
   // Actions
-  requestLocation: () => void;
+  requestLocation: (onSuccess?: (location: UserLocation) => void) => void;
   watchLocation: () => void;
   stopWatching: () => void;
   clearLocation: () => void;
@@ -24,7 +24,7 @@ export const useLocationStore = create<LocationStore>()(
       error: null,
       watchId: null,
 
-      requestLocation: () => {
+      requestLocation: (onSuccess) => {
         if (!navigator.geolocation) {
           set({ status: 'unavailable', error: 'Geolocation is not supported by your browser' });
           return;
@@ -32,20 +32,18 @@ export const useLocationStore = create<LocationStore>()(
 
         set({ status: 'loading', error: null });
 
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            set({
-              location: {
-                latitude: position.coords.latitude,
-                longitude: position.coords.longitude,
-                accuracy: position.coords.accuracy,
-                timestamp: position.timestamp,
-              },
-              status: 'success',
-              error: null,
-            });
-          },
-          (error) => {
+        const handleSuccess = (position: GeolocationPosition) => {
+          const location = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            accuracy: position.coords.accuracy,
+            timestamp: position.timestamp,
+          };
+          set({ location, status: 'success', error: null });
+          onSuccess?.(location);
+        };
+
+        const handleError = (error: GeolocationPositionError) => {
             let status: GeolocationStatus = 'error';
             let message = 'Failed to get location';
 
@@ -65,11 +63,26 @@ export const useLocationStore = create<LocationStore>()(
             }
 
             set({ status, error: message });
+        };
+
+        navigator.geolocation.getCurrentPosition(
+          handleSuccess,
+          (error) => {
+            if (error.code === error.PERMISSION_DENIED) {
+              handleError(error);
+              return;
+            }
+            // High accuracy often times out indoors or on desktops, so retry without it.
+            navigator.geolocation.getCurrentPosition(handleSuccess, handleError, {
+              enableHighAccuracy: false,
+              timeout: 10000,
+              maximumAge: 300000, // 5 minutes
+            });
           },
           {
             enableHighAccuracy: true,
             timeout: 10000,
-            maximumAge: 300000, // 5 minutes
+            maximumAge: 0,
           }
         );
       },
@@ -160,7 +173,11 @@ export const useLocationStore = create<LocationStore>()(
       name: 'kaeatsaan-location',
       partialize: (state) => ({
         location: state.location,
-        status: state.status === 'success' ? 'success' : 'idle',
+      }),
+      // Status is never restored, so every app load requests a fresh position.
+      merge: (persisted, current) => ({
+        ...current,
+        location: (persisted as Partial<LocationStore> | undefined)?.location ?? null,
       }),
     }
   )

@@ -50,6 +50,7 @@ export default function LocationPicker({
     location: userLocation,
     requestLocation,
     isLoading: isGettingLocation,
+    error: locationError,
   } = useGeolocation();
 
   const mapCenter = value
@@ -111,13 +112,11 @@ export default function LocationPicker({
     [onChange],
   );
 
-  const handleUseCurrentLocation = useCallback(async () => {
-    if (userLocation) {
-      handleMapClick(userLocation.latitude, userLocation.longitude);
-    } else {
-      requestLocation();
-    }
-  }, [userLocation, handleMapClick, requestLocation]);
+  const handleUseCurrentLocation = useCallback(() => {
+    requestLocation(({ latitude, longitude }) =>
+      handleMapClick(latitude, longitude),
+    );
+  }, [handleMapClick, requestLocation]);
 
   // Auto-set location when user location becomes available
   useEffect(() => {
@@ -185,6 +184,12 @@ export default function LocationPicker({
           }}
           size="small"
         />
+
+        {locationError && (
+          <Typography variant="caption" color="error">
+            {locationError}. Search or tap the map to set the location.
+          </Typography>
+        )}
 
         {showResults && (
           <Paper

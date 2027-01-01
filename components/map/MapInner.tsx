@@ -121,6 +121,18 @@ function RouteLayer({ from, to }: { from: LatLng; to: LatLng }) {
   );
 }
 
+// initialViewState applies only on mount, so follow later center changes here.
+function Recenter({ center, zoom }: { center: LatLng; zoom: number }) {
+  const { current: map } = useMap();
+  const [lat, lng] = center;
+
+  useEffect(() => {
+    map?.easeTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), zoom) });
+  }, [lat, lng, zoom, map]);
+
+  return null;
+}
+
 export default function MapInner({
   center = [14.5995, 120.9842],
   zoom = 13,
@@ -178,6 +190,8 @@ export default function MapInner({
     >
       <NavigationControl position="top-left" showCompass={false} />
       <AttributionControl compact position="bottom-right" />
+      {/* With a user location shown, RouteLayer controls the view. */}
+      {!userLocation && <Recenter center={center} zoom={zoom} />}
       {markerPosition && (
         <Marker latitude={markerPosition[0]} longitude={markerPosition[1]} anchor="bottom">
           <DestinationPin />
