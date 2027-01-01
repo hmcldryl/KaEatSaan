@@ -20,7 +20,7 @@ import { shareOutlet } from "@/lib/utils/share";
 import { FoodOutlet } from "@/types/foodOutlet";
 import { useFavoritesStore } from "@/lib/store/favoritesStore";
 import { useAuthStore } from "@/lib/store/authStore";
-import { useUserProfileStore } from "@/lib/store/userProfileStore";
+import { useUserProfileStore, XP_REWARDS } from "@/lib/store/userProfileStore";
 import FoodOutletDetailModal from "@/components/food_outlet/FoodOutletDetailModal";
 import StarRating from "@/components/reviews/StarRating";
 
@@ -55,7 +55,7 @@ export default function WheelResult({
       removeFavorite(outlet.id);
     } else {
       addFavorite(outlet.id);
-      if (user) addXP(user.uid, 2);
+      if (user) addXP(user.uid, XP_REWARDS.favorite);
     }
   };
 
@@ -245,7 +245,7 @@ export default function WheelResult({
           )}
           {/* Let's Go – full width */}
           <Button
-            onClick={() => { if (user) addXP(user.uid, 5); onClose(); router.push(`/outlet?id=${outlet.id}`); }}
+            onClick={() => { if (user) addXP(user.uid, XP_REWARDS.letsGo); onClose(); router.push(`/outlet?id=${outlet.id}`); }}
             variant="contained"
             fullWidth
             sx={{ borderRadius: "9999px", fontWeight: 700, fontSize: "0.78rem", bgcolor: "#FF6B35", "&:hover": { bgcolor: "#E55A20" } }}
