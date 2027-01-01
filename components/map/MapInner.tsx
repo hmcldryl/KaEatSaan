@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useSyncExternalStore } from "react";
+import { useState, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import Map, {
   Marker,
   Source,
@@ -9,6 +9,7 @@ import Map, {
   AttributionControl,
   useMap,
   type MapLayerMouseEvent,
+  type MapEvent,
 } from "react-map-gl/maplibre";
 import type { FeatureCollection, LineString } from "geojson";
 
@@ -148,6 +149,8 @@ export default function MapInner({
     () => false,
   );
 
+  const attributionCollapsed = useRef(false);
+
   const heightVal = typeof height === "number" ? `${height}px` : height;
   const borderRadiusVal = typeof borderRadius === "number" ? `${borderRadius}px` : borderRadius;
 
@@ -175,11 +178,22 @@ export default function MapInner({
     onMapClick?.(e.lngLat.lat, e.lngLat.lng);
   };
 
+  // MapLibre opens the compact attribution on first load. Close it once; the ⓘ button still opens it.
+  const collapseAttribution = (e: MapEvent) => {
+    if (attributionCollapsed.current) return;
+    const badge = e.target.getContainer().querySelector(".maplibregl-compact-show");
+    if (!badge) return;
+    badge.classList.remove("maplibregl-compact-show");
+    attributionCollapsed.current = true;
+  };
+
   return (
     <Map
       initialViewState={{ latitude: center[0], longitude: center[1], zoom }}
       mapStyle={MAP_STYLE}
       onClick={handleClick}
+      onData={collapseAttribution}
+      onLoad={collapseAttribution}
       attributionControl={false}
       style={{
         height: heightVal,
