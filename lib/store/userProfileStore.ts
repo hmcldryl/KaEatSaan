@@ -24,8 +24,31 @@ function yesterdayStr() {
   return d.toISOString().slice(0, 10);
 }
 
+export const XP_REWARDS = {
+  spin: 5,
+  favorite: 2,
+  letsGo: 10,
+  review: 20,
+  edit: 15,
+  addOutlet: 30,
+};
+
+// Level 1 needs 20 XP, each level after needs 10 more, up to 100. No level costs
+// more than the old flat 100, so existing users never drop a level.
+export function levelProgress(xp: number) {
+  let level = 1;
+  let into = xp;
+  let needed = 20;
+  while (into >= needed) {
+    into -= needed;
+    level++;
+    needed = Math.min(needed + 10, 100);
+  }
+  return { level, into, needed };
+}
+
 export function xpToLevel(xp: number) {
-  return Math.floor(xp / 100) + 1;
+  return levelProgress(xp).level;
 }
 
 export const useUserProfileStore = create<UserProfileStore>((set, get) => ({
@@ -78,8 +101,8 @@ export const useUserProfileStore = create<UserProfileStore>((set, get) => ({
     const newStreak =
       prevLast === today ? prevStreak :
       prevLast === yesterday ? prevStreak + 1 : 1;
-    useXPNotifStore.getState().push(2);
-    const newXp = prevXp + 2;
+    useXPNotifStore.getState().push(XP_REWARDS.spin);
+    const newXp = prevXp + XP_REWARDS.spin;
     const newLevel = xpToLevel(newXp);
 
     await update(ref(database, `users/${uid}`), {

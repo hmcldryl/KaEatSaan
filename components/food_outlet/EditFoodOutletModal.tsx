@@ -34,7 +34,7 @@ import { CUISINES, CLASSIFICATIONS } from "@/lib/constants/foodOutlets";
 import LocationPicker from "@/components/map/LocationPicker";
 import { useFoodOutletStore } from "@/lib/store/foodOutletStore";
 import { useAuthStore } from "@/lib/store/authStore";
-import { useUserProfileStore } from "@/lib/store/userProfileStore";
+import { useUserProfileStore, XP_REWARDS } from "@/lib/store/userProfileStore";
 
 interface EditFoodOutletModalProps {
   outlet: FoodOutlet;
@@ -120,7 +120,7 @@ export default function EditFoodOutletModal({
 
     setIsSubmitting(false);
     if (ok) {
-      addXP(user.uid, 10);
+      addXP(user.uid, XP_REWARDS.edit);
       onSaved?.();
       onClose();
     } else {

@@ -29,6 +29,7 @@ import {
 import { CUISINES } from "@/lib/constants/foodOutlets";
 import { useFoodOutletStore } from "@/lib/store/foodOutletStore";
 import { useAuthStore } from "@/lib/store/authStore";
+import { useUserProfileStore, XP_REWARDS } from "@/lib/store/userProfileStore";
 import LocationPicker from "@/components/map/LocationPicker";
 import { CLASSIFICATIONS } from "@/lib/constants/foodOutlets";
 
@@ -51,6 +52,7 @@ export default function AddFoodOutletModal({
 }: AddFoodOutletModalProps) {
   const { addFoodOutlet } = useFoodOutletStore();
   const { user } = useAuthStore();
+  const { addXP } = useUserProfileStore();
 
   const [name, setName] = useState("");
   const [classification, setClassification] =
@@ -143,6 +145,7 @@ export default function AddFoodOutletModal({
       const id = await addFoodOutlet(newFoodOutlet);
 
       if (id) {
+        if (user) addXP(user.uid, XP_REWARDS.addOutlet);
         handleClose();
       } else {
         setError("Failed to add kainan. Please try again.");

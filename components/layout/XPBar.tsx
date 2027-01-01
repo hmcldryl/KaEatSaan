@@ -3,12 +3,11 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { UserProfile } from "@/types/userProfile";
-import { xpToLevel } from "@/lib/store/userProfileStore";
+import { levelProgress } from "@/lib/store/userProfileStore";
 
 export default function XPBar({ profile }: { profile: UserProfile }) {
   const xp = profile.xp ?? 0;
-  const level = xpToLevel(xp);
-  const xpInLevel = xp % 100;
+  const { level, into: xpInLevel, needed } = levelProgress(xp);
 
   return (
     <Box
@@ -32,7 +31,7 @@ export default function XPBar({ profile }: { profile: UserProfile }) {
         <Box
           sx={{
             height: "100%",
-            width: `${xpInLevel}%`,
+            width: `${(xpInLevel / needed) * 100}%`,
             background: "linear-gradient(90deg, #FF6B35 0%, #FFB347 100%)",
             borderRadius: "9999px",
             transition: "width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)",
@@ -40,7 +39,7 @@ export default function XPBar({ profile }: { profile: UserProfile }) {
         />
       </Box>
       <Typography sx={{ fontSize: "0.6rem", color: "#9CA3AF", whiteSpace: "nowrap" }}>
-        {xpInLevel}/100
+        {xpInLevel}/{needed}
       </Typography>
     </Box>
   );

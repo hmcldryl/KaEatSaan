@@ -34,7 +34,7 @@ import MapContainer from "@/components/map/MapContainer";
 import EditFoodOutletModal from "@/components/food_outlet/EditFoodOutletModal";
 import { useLocationStore } from "@/lib/store/locationStore";
 import { useFoodOutletStore } from "@/lib/store/foodOutletStore";
-import { useUserProfileStore } from "@/lib/store/userProfileStore";
+import { useUserProfileStore, XP_REWARDS } from "@/lib/store/userProfileStore";
 
 interface OutletDetailContentProps {
   outlet: FoodOutlet;
@@ -99,7 +99,7 @@ export default function OutletDetailContent({
   const handleAddReview = async (rating: number, summary: string) => {
     if (!user) return;
     await addReview(outlet.id, user.uid, profile?.displayName || "Anonymous", user.photoURL || undefined, { rating, summary });
-    addXP(user.uid, 5);
+    addXP(user.uid, XP_REWARDS.review);
     setShowReviewForm(false);
   };
 
