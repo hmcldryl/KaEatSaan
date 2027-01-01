@@ -171,7 +171,11 @@ export const useFoodOutletStore = create<FoodOutletStore>((set, get) => ({
   addFoodOutlet: async (outlet: Omit<FoodOutlet, "id">) => {
     try {
       const outletsRef = ref(database, "food_outlets");
-      const newRef = await push(outletsRef, outlet);
+      // Realtime Database rejects undefined, which blank optional fields produce.
+      const data = Object.fromEntries(
+        Object.entries(outlet).filter(([, value]) => value !== undefined),
+      );
+      const newRef = await push(outletsRef, data);
       return newRef.key;
     } catch (error) {
       set({

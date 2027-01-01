@@ -15,6 +15,8 @@ import FavoriteIcon from "@mui/icons-material/Favorite";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CloseIcon from "@mui/icons-material/Close";
+import ShareIcon from "@mui/icons-material/Share";
+import { shareOutlet } from "@/lib/utils/share";
 import { FoodOutlet } from "@/types/foodOutlet";
 import { useFavoritesStore } from "@/lib/store/favoritesStore";
 import { useAuthStore } from "@/lib/store/authStore";
@@ -42,6 +44,8 @@ export default function WheelResult({
   const [detailOpen, setDetailOpen] = useState(false);
   const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
 
+  const [shareNotice, setShareNotice] = useState<{ id: string; text: string } | null>(null);
+
   if (!outlet) return null;
 
   const favorite = isFavorite(outlet.id);
@@ -53,6 +57,12 @@ export default function WheelResult({
       addFavorite(outlet.id);
       if (user) addXP(user.uid, 2);
     }
+  };
+
+  const handleShare = async () => {
+    const result = await shareOutlet(outlet);
+    if (result === "copied") setShareNotice({ id: outlet.id, text: "Copied. Paste it in your group chat." });
+    if (result === "failed") setShareNotice({ id: outlet.id, text: "Could not share this kainan." });
   };
 
   const handleSpinAgainClick = () => {
@@ -219,7 +229,20 @@ export default function WheelResult({
             >
               {favorite ? <FavoriteIcon sx={{ fontSize: 18 }} /> : <FavoriteBorderIcon sx={{ fontSize: 18 }} />}
             </IconButton>
+            <IconButton
+              onClick={handleShare}
+              aria-label="Share result"
+              title="Share result"
+              sx={{ width: 40, height: 40, flexShrink: 0, border: "1.5px solid #E5E7EB", color: "#9CA3AF", "&:hover": { bgcolor: "rgba(255,107,53,0.04)" } }}
+            >
+              <ShareIcon sx={{ fontSize: 18 }} />
+            </IconButton>
           </Box>
+          {shareNotice?.id === outlet.id && (
+            <Typography role="status" sx={{ textAlign: "center", fontSize: "0.72rem", color: "#6B7280" }}>
+              {shareNotice.text}
+            </Typography>
+          )}
           {/* Let's Go – full width */}
           <Button
             onClick={() => { if (user) addXP(user.uid, 5); onClose(); router.push(`/outlet?id=${outlet.id}`); }}
