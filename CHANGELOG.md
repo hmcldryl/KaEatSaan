@@ -1,3 +1,16 @@
+# [1.6.0](https://github.com/hmcldryl/KaEatSaan/compare/v1.5.3...v1.6.0) (2027-01-01)
+
+
+### Bug Fixes
+
+* allow adding a kainan with blank optional fields ([3d07785](https://github.com/hmcldryl/KaEatSaan/commit/3d077850fe57b519339211816bfebc38cb390889))
+* **db:** restrict review, outlet delete and edit log writes ([02147d4](https://github.com/hmcldryl/KaEatSaan/commit/02147d49a60e2fc1d0e0b46e0aee96a64fe629d1))
+
+
+### Features
+
+* share the spin result ([11b3f10](https://github.com/hmcldryl/KaEatSaan/commit/11b3f102a09773e56009b8fb230638deabb99e63))
+
 ## [1.5.3](https://github.com/hmcldryl/KaEatSaan/compare/v1.5.2...v1.5.3) (2027-01-01)
 
 
