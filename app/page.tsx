@@ -32,7 +32,7 @@ import { useUIStore } from "@/lib/store/uiStore";
 import { useHistoryStore } from "@/lib/store/historyStore";
 import { useFiltersStore } from "@/lib/store/filtersStore";
 import { useAuthStore } from "@/lib/store/authStore";
-import { useUserProfileStore } from "@/lib/store/userProfileStore";
+import { useUserProfileStore, levelProgress } from "@/lib/store/userProfileStore";
 import { useWheelListStore } from "@/lib/store/wheelListStore";
 import { FoodOutlet } from "@/types/foodOutlet";
 import AddFoodOutletModal from "@/components/food_outlet/AddFoodOutletModal";
@@ -70,7 +70,8 @@ export default function Home() {
   const [wheelListOpen, setWheelListOpen] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
 
-  const level = profile?.level ?? 1;
+  // Derived from XP: the stored level can lag behind the current curve.
+  const { level, into: xpInLevel, needed: xpNeeded } = levelProgress(profile?.xp ?? 0);
   const streak = profile?.streak ?? 0;
 
   const handleSpinEnd = (outlet: FoodOutlet) => {
@@ -196,10 +197,10 @@ export default function Home() {
                 {profile && (
                   <Box>
                     <Box sx={{ height: 4, bgcolor: "#F3F4F6", borderRadius: "9999px", overflow: "hidden" }}>
-                      <Box sx={{ height: "100%", width: `${(profile.xp ?? 0) % 100}%`, background: "linear-gradient(90deg, #FF6B35 0%, #FFB347 100%)", borderRadius: "9999px", transition: "width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)" }} />
+                      <Box sx={{ height: "100%", width: `${(xpInLevel / xpNeeded) * 100}%`, background: "linear-gradient(90deg, #FF6B35 0%, #FFB347 100%)", borderRadius: "9999px", transition: "width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)" }} />
                     </Box>
                     <Typography sx={{ fontSize: "0.55rem", color: "#9CA3AF", textAlign: "right", mt: 0.25 }}>
-                      {(profile.xp ?? 0) % 100}/100 XP
+                      {xpInLevel}/{xpNeeded} XP
                     </Typography>
                   </Box>
                 )}
@@ -322,40 +323,31 @@ export default function Home() {
           justifyContent: "center",
           px: "20px",
           pt: "60px",
-          gap: 2,
+          pb: "10px",
+          gap: 1,
           overflow: "hidden",
         }}
       >
-        <Image
-          src="/logo.png"
-          alt="KaEatSaan"
-          height={80}
-          width={240}
-          className="logo-bounce"
-          style={{ height: 112, width: "auto", flexShrink: 0 }}
-          priority
-        />
+        {/* Shrinks on short screens to leave room for the selected name */}
+        <Box sx={{ position: "relative", width: "100%", flex: "0 1 112px", minHeight: 0 }}>
+          <Image
+            src="/logo.png"
+            alt="KaEatSaan"
+            fill
+            sizes="240px"
+            className="logo-bounce"
+            style={{ objectFit: "contain" }}
+            priority
+          />
+        </Box>
 
         {isLoading && outlets.length === 0 && (
           <CircularProgress size={18} thickness={5} sx={{ color: "#FF6B35", opacity: 0.6 }} />
         )}
-      </Box>
 
-      {/* Selector text: pinned just above the visible wheel arc, max 3 lines */}
-      {currentOutlet && (
-        <Box
-          sx={{
-            position: "absolute",
-            bottom: WHEEL_RADIUS_SPACE,
-            left: 0,
-            right: 0,
-            pb: "10px",
-            px: "24px",
-            zIndex: 21,
-            pointerEvents: "none",
-            textAlign: "center",
-          }}
-        >
+        {/* Selected name. zIndex keeps it above the wheel. */}
+        {currentOutlet && (
+        <Box sx={{ flexShrink: 0, width: "100%", textAlign: "center", position: "relative", zIndex: 21 }}>
           <motion.div
             key={currentOutlet.id}
             initial={{ scale: 0.4, opacity: 0 }}
@@ -381,7 +373,8 @@ export default function Home() {
             </Typography>
           </motion.div>
         </Box>
-      )}
+        )}
+      </Box>
 
       {/* Wheel: large, positioned so center is at container bottom → only top half visible */}
       <Box
