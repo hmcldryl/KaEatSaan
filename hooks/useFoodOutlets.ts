@@ -33,10 +33,12 @@ export function useFoodOutlets() {
   // Calculate distances when location or outlets change
   useEffect(() => {
     if (location && outlets.length > 0) {
-      // Only recalculate if location has changed significantly (>50m)
+      // Only recalculate if location has changed significantly (>50m),
+      // or a database update replaced the outlets and dropped their distances.
       const lastLoc = lastLocationRef.current;
       if (
         !lastLoc ||
+        outlets.some((o) => o.distance === undefined) ||
         Math.abs(lastLoc.lat - location.latitude) > 0.0005 ||
         Math.abs(lastLoc.lon - location.longitude) > 0.0005
       ) {
@@ -47,9 +49,10 @@ export function useFoodOutlets() {
         };
       }
     }
-  }, [location, outlets.length, calculateDistances]);
+  }, [location, outlets, calculateDistances]);
 
-  // Apply filters whenever they change
+  // Apply filters whenever they change. Depends on `outlets` itself, not its
+  // length: distances often arrive after the list has loaded.
   useEffect(() => {
     if (outlets.length > 0) {
       filterOutlets({
@@ -63,7 +66,7 @@ export function useFoodOutlets() {
       });
     }
   }, [
-    outlets.length,
+    outlets,
     filters.budget,
     filters.distance,
     filters.classifications,
