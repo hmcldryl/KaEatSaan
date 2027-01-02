@@ -1,3 +1,10 @@
+## [1.7.1](https://github.com/hmcldryl/KaEatSaan/compare/v1.7.0...v1.7.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* apply the distance filter when location arrives after outlets load ([c1a3809](https://github.com/hmcldryl/KaEatSaan/commit/c1a3809c2cbb65eff09debe22a0d9a44edc43e26))
+
 # [1.7.0](https://github.com/hmcldryl/KaEatSaan/compare/v1.6.0...v1.7.0) (2027-01-01)
 
 
